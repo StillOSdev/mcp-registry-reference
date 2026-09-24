@@ -45,11 +45,13 @@ git clone … && cd mcp-registry-reference
 node verify.cjs                      # 17/17 — checks the committed .gz and the JSON inside it
 ```
 
-The `.gz` is committed here (6.1 MB). The uncompressed JSON is attached to the
-release for anyone who would rather not decompress; `verify.cjs` takes either and
-checks the digest for whichever form you hand it, so neither path is privileged:
+Only the `.gz` is committed (6.1 MB). The uncompressed JSON is **not in the repo** —
+it is attached to the release. `verify.cjs` accepts either form and checks the
+digest for whichever one you hand it, so neither path is privileged. To check the
+uncompressed form, produce it locally or fetch the release asset first:
 
 ```
+gunzip -k artifacts/census-2026-09-23T07-10-03-887Z.json.gz
 node verify.cjs artifacts/census-2026-09-23T07-10-03-887Z.json    # 15/15
 ```
 
