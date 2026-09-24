@@ -1,0 +1,46 @@
+{
+  "reference_snapshot": "2026-09-23T07:10:03.887Z",
+  "purpose": "Immutable reference observation of the Official MCP Registry, published so two independently written sweeps can be compared at the same observation point rather than across time.",
+  "source": {
+    "endpoint": "https://registry.modelcontextprotocol.io/v0/servers",
+    "query": "version=latest",
+    "page_size": 100,
+    "identity_key": "canonical server name",
+    "liveness_filter": "none",
+    "status_handling": "Registry metadata, not an availability judgement",
+    "termination": "cursor walk ended on an absent nextCursor (natural exhaustion), not a cap and not a page error"
+  },
+  "artifacts": {
+    "json": {
+      "name": "census-2026-09-23T07-10-03-887Z.json",
+      "bytes": 34856752,
+      "sha256": "c8138237949f50eb6febd2d0753c477804f68a018e3e3c5950a6d578e786664f"
+    },
+    "gz": {
+      "name": "census-2026-09-23T07-10-03-887Z.json.gz",
+      "bytes": 6410558,
+      "sha256": "992dea0abbd5d5c1108512c111157ce721c5fe5a91084176bf4ad01d82dbe872",
+      "note": "produced with `gzip -9 -n`. Without -n, gzip embeds the source filename and mtime, so the digest is not reproducible. The JSON digest is the canonical pin; the gz digest is a convenience."
+    }
+  },
+  "invariants": {
+    "captured_at": "2026-09-23T07:10:03.887Z",
+    "sweep_pages": 351,
+    "truncated_flag": false,
+    "sweep_failure": null,
+    "raw_rows": 35023,
+    "unique_canonical_names": 35023,
+    "duplicates": 0,
+    "status": { "active": 34656, "deprecated": 367 },
+    "rows_not_is_latest": 0,
+    "rows_without_definition_fingerprint": 0
+  },
+  "caveats": [
+    "The `truncated: false` field in this snapshot was written by the same code path that misreported a 300-row sweep as complete on 2026-09-19T20:00:00Z. It is disclosed, not relied on. The completeness evidence is the 351-page cursor walk terminating on an absent nextCursor, which is independent of the flag.",
+    "This snapshot predates the addition of a `stop_reason` field, so it does not carry one.",
+    "`unique_canonical_names == raw_rows` means the dedupe key does not move the number for this snapshot. Any gap against another implementation is a sweep difference, not a keying difference.",
+    "Every row is `is_latest: true`, which follows from sweeping with `version=latest`. It is not evidence about the Registry's wider version population.",
+    "Registry `status` is publisher-declared. `active` is not liveness: the publisher of this snapshot had an entry reading `active` and `isLatest` while four versions behind npm."
+  ],
+  "verification": "node verify.cjs artifacts/census-2026-09-23T07-10-03-887Z.json — Node >= 18, standard library only, no network."
+}
