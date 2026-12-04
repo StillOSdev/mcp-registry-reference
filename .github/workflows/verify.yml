@@ -1,0 +1,58 @@
+name: verify
+
+# Every figure in MANIFEST.json is recomputed from the committed snapshot
+# bytes on a clean runner, with no network, no account and no install.
+# If a published number and the bytes ever disagree, this goes red.
+#
+# It also runs on a schedule, because the point of an immutable reference
+# snapshot is that it still verifies long after the day it was taken.
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 11 * * 1'
+  workflow_dispatch:
+
+jobs:
+  recompute:
+    name: recompute every published figure from the bytes
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '20', '22']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: No dependencies may be required
+        run: |
+          test ! -f package.json || {
+            echo "::error::a package.json appeared - this verifier is standard-library only."
+            exit 1
+          }
+
+      - name: Verify the gzipped snapshot
+        run: node verify.cjs artifacts/census-2026-09-23T07-10-03-887Z.json.gz
+
+      - name: Verify the raw JSON snapshot
+        run: node verify.cjs artifacts/census-2026-09-23T07-10-03-887Z.json
+
+      - name: A tampered snapshot must be rejected
+        run: |
+          cp artifacts/census-2026-09-23T07-10-03-887Z.json /tmp/tampered.json
+          printf ' ' >> /tmp/tampered.json
+          set +e
+          node verify.cjs /tmp/tampered.json > /tmp/out.txt 2>&1
+          code=$?
+          set -e
+          cat /tmp/out.txt
+          if [ "$code" -eq 0 ]; then
+            echo "::error::verifier accepted a modified snapshot - the digest check is not binding."
+            exit 1
+          fi
+          echo "rejected as expected, exit $code"
