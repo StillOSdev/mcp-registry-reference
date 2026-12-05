@@ -1,5 +1,7 @@
 # MCP Registry — joint reference snapshot, 2026-09-23T07:10:03.887Z
 
+[![verify](https://github.com/StillOSdev/mcp-registry-reference/actions/workflows/verify.yml/badge.svg)](https://github.com/StillOSdev/mcp-registry-reference/actions/workflows/verify.yml)
+
 An immutable observation of the Official MCP Registry, published so that two
 independently written sweeps can be compared **at the same observation point**
 instead of across time.
