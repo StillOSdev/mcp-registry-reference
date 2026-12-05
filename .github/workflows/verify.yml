@@ -39,12 +39,18 @@ jobs:
       - name: Verify the gzipped snapshot
         run: node verify.cjs artifacts/census-2026-09-23T07-10-03-887Z.json.gz
 
-      - name: Verify the raw JSON snapshot
-        run: node verify.cjs artifacts/census-2026-09-23T07-10-03-887Z.json
+      # Only the .gz is committed, so the raw-JSON path is exercised by
+      # decompressing it here rather than by a second tracked copy. An
+      # earlier version pointed at an untracked .json and went red on
+      # every runner with ENOENT.
+      - name: Verify the raw JSON snapshot, decompressed from the same bytes
+        run: |
+          gunzip -c artifacts/census-2026-09-23T07-10-03-887Z.json.gz > /tmp/census.json
+          node verify.cjs /tmp/census.json
 
       - name: A tampered snapshot must be rejected
         run: |
-          cp artifacts/census-2026-09-23T07-10-03-887Z.json /tmp/tampered.json
+          cp /tmp/census.json /tmp/tampered.json
           printf ' ' >> /tmp/tampered.json
           set +e
           node verify.cjs /tmp/tampered.json > /tmp/out.txt 2>&1
